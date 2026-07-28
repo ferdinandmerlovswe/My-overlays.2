@@ -1,0 +1,143 @@
+/* ============================================================
+   THE BULL — Xbox One glow overlay for gamepadviewer.com (PLAN B)
+   Keeps gamepadviewer's stock Xbox One artwork and layers TheBull
+   lighting on top: red rim light, red press flares, chrome wordmark.
+
+   USE (Edit CSS URL field — NOT the Custom CSS field):
+     https://gamepadviewer.com/?p=1&s=1&editcss=<URL-TO-THIS-FILE>
+   Do NOT host on gist.github.com / raw.githubusercontent.com —
+   gamepadviewer rewrites those URLs to the dead rawgit.com CDN.
+   See USER-SETUP.md. OBS Browser Source: 750 x 750, transparent
+   (700 tall clips the wordmark and the disconnect prompt).
+
+   Fixed vs the original attempt:
+   - removed `position: relative` on .controller.xbox and .stick
+     (they broke the site's absolute positioning)
+   - removed the orange gradient accents (brand: no orange/yellow
+     on the controller)
+   - added guide-button (.meta) press feedback
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Chakra+Petch:wght@700&display=swap');
+
+/* body: subtle grade + red rim light around the stock silhouette */
+.controller.xbox {
+  filter: brightness(1.04) contrast(1.07) saturate(1.08)
+          drop-shadow(0 0 24px rgba(224, 27, 44, 0.55))
+          drop-shadow(0 16px 34px rgba(0, 0, 0, 0.65));
+}
+
+/* glass layer: diagonal specular streaks across the face */
+.controller.xbox::before {
+  content: '';
+  position: absolute;
+  left: 170px; right: 170px; top: 140px; bottom: 220px;
+  border-radius: 40%;
+  background:
+    linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.16) 46%, rgba(255, 255, 255, 0.03) 52%, transparent 56%),
+    linear-gradient(115deg, transparent 62%, rgba(255, 255, 255, 0.08) 68%, transparent 73%);
+  mix-blend-mode: screen;
+  filter: blur(0.5px);
+  pointer-events: none;
+}
+.xbox.disconnected::before { opacity: 0.15; }
+
+/* wordmark under the pad — chrome glass like the TB mark */
+.controller.xbox::after {
+  content: 'THE BULL';
+  position: absolute;
+  left: 50%; bottom: -50px;
+  transform: translateX(-50%);
+  font: 400 40px/1 'Anton', 'Arial Black', sans-serif;
+  letter-spacing: 9px;
+  background: linear-gradient(180deg, #ffffff 8%, #d7dbe2 42%, #7a808b 52%, #f2f4f7 60%, #9aa0ab 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 14px rgba(224, 27, 44, 0.75)) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.8));
+  white-space: nowrap;
+}
+
+/* disconnected: dim + prompt (replaces wordmark text) */
+.xbox.disconnected { opacity: 0.85; }
+.xbox.disconnected::after {
+  content: 'CONNECT CONTROLLER — PRESS ANY BUTTON';
+  font: 700 18px 'Chakra Petch', sans-serif;
+  letter-spacing: 5px;
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: rgba(255, 255, 255, 0.65);
+  filter: none;
+  text-shadow: 0 0 18px rgba(224, 27, 44, 0.7);
+}
+
+/* every press = chrome-red flare (white-hot core, deep red bloom) */
+.xbox .button.pressed,
+.xbox .face.pressed,
+.xbox .bumper.pressed,
+.xbox .back.pressed,
+.xbox .start.pressed {
+  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.6)) drop-shadow(0 0 20px #e01b2c) drop-shadow(0 0 34px rgba(224, 27, 44, 0.6));
+}
+.xbox .stick.pressed {
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.55)) drop-shadow(0 0 24px #e01b2c);
+}
+
+/* sticks always carry a faint red aura so movement reads on stream */
+.xbox .stick {
+  filter: drop-shadow(0 0 8px rgba(224, 27, 44, 0.45));
+}
+
+/* trigger pull: red heat (stock art opacity is driven by pull amount) */
+.xbox .trigger {
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.35)) drop-shadow(0 0 14px #e01b2c) drop-shadow(0 0 26px rgba(224, 27, 44, 0.8));
+}
+
+/* player-light quadrant: shift to TheBull red */
+.xbox .quadrant {
+  filter: hue-rotate(240deg) saturate(1.6) drop-shadow(0 0 10px rgba(224, 27, 44, 0.8));
+}
+
+/* guide button: the stock skin gives .meta no box, so presses showed
+   nothing — place a box over the guide art and flare it red */
+.xbox .meta {
+  position: absolute;
+  left: 341px;
+  top: 171px;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.xbox .meta.pressed {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.35), rgba(224, 27, 44, 0.55) 45%, transparent 72%);
+  box-shadow: 0 0 24px rgba(224, 27, 44, 0.8);
+}
+
+/* snappy glow response */
+.xbox .button, .xbox .face, .xbox .bumper, .xbox .stick, .xbox .back, .xbox .start {
+  transition: filter 0.09s ease-out;
+}
+
+/* glass caps on the controls: top-light speculars.
+   Note: .back/.start rest at opacity 0 in the stock skin, so their caps
+   only show during the press flash — intended. */
+.xbox .button::before, .xbox .back::before, .xbox .start::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.05) 42%, transparent 55%);
+  pointer-events: none;
+}
+.xbox .back, .xbox .start { position: relative; }
+.xbox .stick::after {
+  content: '';
+  position: absolute;
+  left: 16%; top: 9%;
+  width: 56%; height: 36%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.30), transparent);
+  filter: blur(1px);
+  pointer-events: none;
+}
